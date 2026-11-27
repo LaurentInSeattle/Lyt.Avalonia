@@ -9,9 +9,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	<PackageReference Include="Avalonia" Version="12.1.6" />
+	<PackageReference Include="Avalonia" Version="12.2.0" />
     <!-- Direct SkiaSharp Reference -->
-    <PackageReference Include="SkiaSharp" Version="4.156.1" />	
+    <PackageReference Include="SkiaSharp" Version="4.157.0" />	
     <PackageReference Include="Nullable.Extended.Analyzer" Version="1.19.0">
 		<PrivateAssets>all</PrivateAssets>
 		<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
