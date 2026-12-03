@@ -9,7 +9,7 @@ public partial class GlyphButton : UserControl, ICommandSource, ICanSelect
     private const int KeyboardTimerIntervalMilliseconds = 75;
     private const int LongPressTimerIntervalMilliseconds = 75;
     private const int CountdownTimerIntervalMilliseconds = 100;
-    private const int ContinuousTimerIntervalMilliseconds = 100;
+    private const int ContinuousTimerIntervalMilliseconds = 150;
 
     private bool isDisabled;
     private bool isSelected;
@@ -601,7 +601,18 @@ public partial class GlyphButton : UserControl, ICommandSource, ICanSelect
             else if (this.Behaviour == ButtonBehaviour.Continuous)
             {
                 this.ActivateCommand(new(), ButtonTag.CountinuousBegin);
-                this.StartTimer(GlyphButton.ContinuousTimerIntervalMilliseconds);
+                Task.Run(async () =>
+                {
+                    await Task.Delay(5 * GlyphButton.ContinuousTimerIntervalMilliseconds);
+                    if (this.isPressed)
+                    {
+                        Dispatcher.UIThread.Post(
+                            ()=>
+                            {
+                                this.StartTimer(GlyphButton.ContinuousTimerIntervalMilliseconds);
+                            }, DispatcherPriority.Background);
+                    }
+                });
             }
         }
     }
