@@ -467,8 +467,8 @@ public partial class ToggleSwitch : UserControl
     {
         if (this.IsDisabled)
         {
-            // This should never happen
-            if (Debugger.IsAttached) { Debugger.Break(); }
+            // This should never happen, but actually does, so dont break 
+            // if (Debugger.IsAttached) { Debugger.Break(); }
             return;
         }
 
