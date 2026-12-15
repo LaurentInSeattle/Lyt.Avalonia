@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
     <!-- Direct SkiaSharp Reference 
     <PackageReference Include="SkiaSharp" Version="4.159.0" />	
     -->
