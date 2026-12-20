@@ -196,4 +196,26 @@ public sealed class LocalizerModel : ModelBase, ILocalizer
             return string.Empty;
         }
     }
+
+    public Tuple<string, string> DateTimeStrings(DateTime dateTime)
+    {
+        const string JapaneseCultureKey = "ja-JP";
+        const string JapaneseLocalizerKey = "jp-JP";
+        string date;
+        string time; 
+        if (this.CurrentLanguage == JapaneseLocalizerKey)
+        {
+            // Required for proper formatting dates to Japanese
+            var jpCulture = new CultureInfo(JapaneseCultureKey);
+            date = dateTime.ToString("F", jpCulture);
+            time = string.Empty;
+        }
+        else
+        {
+            date = dateTime.ToLongDateString();
+            time = dateTime.ToLongTimeString();
+        }
+
+        return new(date, time); 
+    }
 }
