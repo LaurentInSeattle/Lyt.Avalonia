@@ -32,6 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Notifying\NotificationView.axaml.cs">
+      <DependentUpon>NotificationView.axaml</DependentUpon>
+    </Compile>
     <Compile Update="Toasting\Thin_ToastView.axaml.cs">
       <DependentUpon>Thin_ToastView.axaml</DependentUpon>
     </Compile>
