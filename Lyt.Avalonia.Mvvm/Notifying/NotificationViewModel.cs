@@ -1,10 +1,15 @@
 ﻿namespace Lyt.Avalonia.Mvvm.Notifying;
 
-public sealed partial class NotificationViewModel() : ViewModel<NotificationView> 
+using Lyt.Avalonia.Mvvm.Toasting;
+
+public sealed partial class NotificationViewModel : ViewModel<NotificationView>
 {
     private const int NoDelay = 0;
     private const int MinDelay = 1_000;
     private const int MaxDelay = 60_000;
+
+    internal readonly Guid MessageId;
+    private readonly NotificationsPanelViewModel parent;
 
     [ObservableProperty]
     public partial SolidColorBrush ColorLevel { get; set; } = InformationLevel.Info.ToBrush();
@@ -20,41 +25,43 @@ public sealed partial class NotificationViewModel() : ViewModel<NotificationView
 
     private DispatcherTimer? dismissTimer;
 
-    /* 
-    public void Show(string title, string message, int dismissDelay, InformationLevel toastLevel)
+    public NotificationViewModel(NotificationsPanelViewModel parent, NotificationMessage notificationMessage)
     {
-        this.Title = title;
-        this.Message = message;
-        this.IconGeometry = toastLevel.ToIconGeometry();
-        this.ColorLevel = toastLevel.ToBrush();
+        this.parent = parent;
+        this.MessageId = notificationMessage.MessageId; 
+        this.Title = notificationMessage.Title;
+        this.Message = notificationMessage.Message;
+        this.IconGeometry = notificationMessage.Level.ToIconGeometry();
+        this.ColorLevel = notificationMessage.Level.ToBrush();
 
-        if (dismissDelay == ToastViewModel.NoDelay)
+        int dismissDelay = notificationMessage.DismissDelay;
+
+        if (dismissDelay == NotificationViewModel.NoDelay)
         {
             // dismiss on click or explicit request 
+            return; 
         }
-        else
-        {
-            // auto dismiss after delay
-            if (dismissDelay < ToastViewModel.MinDelay)
-            {
-                dismissDelay = ToastViewModel.MinDelay;
-            }
-            else if (dismissDelay > ToastViewModel.MaxDelay)
-            {
-                dismissDelay = ToastViewModel.MaxDelay;
-            }
 
-            this.StopTimer();
-            this.dismissTimer = new DispatcherTimer()
-            {
-                Interval = TimeSpan.FromMilliseconds(dismissDelay),
-                IsEnabled = true,
-            };
-            this.dismissTimer.Tick += this.DismissTimerTick;
+        // auto dismiss after delay
+        if (dismissDelay < NotificationViewModel.MinDelay)
+        {
+            dismissDelay = NotificationViewModel.MinDelay;
         }
+        else if (dismissDelay > NotificationViewModel.MaxDelay)
+        {
+            dismissDelay = NotificationViewModel.MaxDelay;
+        }
+
+        this.StopTimer();
+        this.dismissTimer = new DispatcherTimer()
+        {
+            Interval = TimeSpan.FromMilliseconds(dismissDelay),
+            IsEnabled = true,
+        };
+        this.dismissTimer.Tick += this.DismissTimerTick;
     }
 
-    private void DismissTimerTick(object? _, EventArgs e) => this.Dismiss();
+    ~NotificationViewModel() => this.StopTimer(); 
 
     [RelayCommand]
     public void OnDismiss() => this.Dismiss();
@@ -62,14 +69,14 @@ public sealed partial class NotificationViewModel() : ViewModel<NotificationView
     public void Dismiss()
     {
         this.StopTimer();
-        this.toaster.Dismiss();
+        this.parent.Dismiss(this);
     }
+
+    private void DismissTimerTick(object? _, EventArgs e) => this.Dismiss();
 
     private void StopTimer()
     {
         this.dismissTimer?.Stop();
         this.dismissTimer = null;
     }
-    */ 
-
 }

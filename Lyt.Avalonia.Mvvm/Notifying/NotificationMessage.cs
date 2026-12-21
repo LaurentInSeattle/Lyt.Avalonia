@@ -4,7 +4,7 @@ public sealed record class NotificationMessage(
     Guid MessageId,
     string Title,
     string Message,
-    int DismissDelay = 2500,
+    int DismissDelay = 3500,
     InformationLevel Level = InformationLevel.Info,
     bool LocalizationRequired = true);
 
