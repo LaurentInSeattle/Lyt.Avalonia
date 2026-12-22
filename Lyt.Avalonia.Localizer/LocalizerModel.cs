@@ -73,8 +73,10 @@ public sealed class LocalizerModel : ModelBase, ILocalizer
             }
 
             var translations =
-                mergedDictionaries.OfType<ResourceInclude>()
-                .FirstOrDefault(x => x.Source?.OriginalString?.Contains(this.configuration.LanguagesSubFolder) ?? false);
+                mergedDictionaries
+                .OfType<ResourceInclude>()
+                .FirstOrDefault(x => x.Source?.OriginalString?
+                .Contains(this.configuration.LanguagesSubFolder) ?? false);
             if (translations is not null)
             {
                 mergedDictionaries.Remove(translations);
@@ -82,7 +84,7 @@ public sealed class LocalizerModel : ModelBase, ILocalizer
             }
             else
             {
-                this.Logger.Warning("Failed get any Resource Includes");
+                this.Logger.Warning("Failed to removed current language. (Ok at startup)");
             }
 
             string? oldLanguageKey = this.currentLanguage;
@@ -99,26 +101,42 @@ public sealed class LocalizerModel : ModelBase, ILocalizer
 
             ResourcesUtilities.SetResourcesPath(resourcePath);
 
-            string resourceFilePath = this.configuration.ResourceFileEmbeddedPathString(targetLanguage);
-            string xamlString = ResourcesUtilities.LoadEmbeddedTextResource(resourceFilePath, out string? path);
-            if (string.IsNullOrEmpty(xamlString))
-            {
-                this.Logger.Warning("Failed to load Resource for: " + targetLanguage);
-                return false;
-            }
+            List<string> xamlStrings = []; 
+            // base file
+            string baseResourceFilePath = this.configuration.ResourceFileEmbeddedPathString(targetLanguage);
+            string baseXamlString = ResourcesUtilities.LoadEmbeddedTextResource(baseResourceFilePath, out string? _);
+            xamlStrings.Add(baseXamlString); 
 
-            var tuple = AxamlParserWriter.ParseResourceFile(xamlString);
-            if (!tuple.Item1)
+            // extended 
+            string extendedResourceFilePath = this.configuration.ResourceFileEmbeddedExtendedPathString(targetLanguage);
+            List<string> paths = ResourcesUtilities.EnumerateEmbeddedResourceNamesWithWildcard(extendedResourceFilePath);
+            foreach (string path in paths)
             {
-                this.Logger.Warning("Failed to parse Resource for: " + targetLanguage);
-                return false;
+                string extendedXamlString = ResourcesUtilities.LoadEmbeddedTextResource(path, out string? _);
+                xamlStrings.Add(extendedXamlString);
             }
 
             var newLanguage = new ResourceDictionary();
-            foreach (var kvp in tuple.Item2)
-            {
-                string escaped = kvp.Value.Replace("&#xD;&#xA;", Environment.NewLine);
-                newLanguage.Add(kvp.Key, escaped);
+            foreach (string xamlString in xamlStrings)
+            {                            
+                if (string.IsNullOrEmpty(xamlString))
+                {
+                    this.Logger.Warning("Failed to load Resource for: " + targetLanguage);
+                    return false;
+                }
+
+                var tuple = AxamlParserWriter.ParseResourceFile(xamlString);
+                if (!tuple.Item1)
+                {
+                    this.Logger.Warning("Failed to parse Resource for: " + targetLanguage);
+                    return false;
+                }
+
+                foreach (var kvp in tuple.Item2)
+                {
+                    string escaped = kvp.Value.Replace("&#xD;&#xA;", Environment.NewLine);
+                    newLanguage.Add(kvp.Key, escaped);
+                }
             }
 
             this.application.Resources.MergedDictionaries.Add(newLanguage);
