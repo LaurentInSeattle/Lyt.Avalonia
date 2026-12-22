@@ -61,7 +61,6 @@
 			Data="{Binding IconGeometry}"
 			Foreground="{Binding ColorLevel}"
 			Width="48" Height="48"
-			Margin="0"
 			>
 		</PathIcon>
 		<TextBlock

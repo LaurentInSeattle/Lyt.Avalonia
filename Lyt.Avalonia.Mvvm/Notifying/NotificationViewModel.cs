@@ -1,7 +1,5 @@
 ﻿namespace Lyt.Avalonia.Mvvm.Notifying;
 
-using Lyt.Avalonia.Mvvm.Toasting;
-
 public sealed partial class NotificationViewModel : ViewModel<NotificationView>
 {
     private const int NoDelay = 0;
@@ -29,16 +27,23 @@ public sealed partial class NotificationViewModel : ViewModel<NotificationView>
     {
         this.parent = parent;
         this.MessageId = notificationMessage.MessageId; 
-        this.Title = notificationMessage.Title;
-        this.Message = notificationMessage.Message;
+        if( notificationMessage.LocalizationRequired)
+        {
+            this.Title = this.Localize(notificationMessage.Title);
+            this.Message = this.Localize(notificationMessage.Message);
+        }
+        else
+        {
+            this.Title = notificationMessage.Title;
+            this.Message = notificationMessage.Message;
+        }
+
         this.IconGeometry = notificationMessage.Level.ToIconGeometry();
         this.ColorLevel = notificationMessage.Level.ToBrush();
-
         int dismissDelay = notificationMessage.DismissDelay;
-
         if (dismissDelay == NotificationViewModel.NoDelay)
         {
-            // dismiss on click or explicit request 
+            // dismiss on click or explicit request: No timers, all done  
             return; 
         }
 

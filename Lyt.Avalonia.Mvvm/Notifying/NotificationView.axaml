@@ -8,10 +8,69 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+
+	xmlns:glyphs="clr-namespace:Lyt.Avalonia.Controls.Glyphs;assembly=Lyt.Avalonia.Controls"
 	>
 	<Grid
 		Height="42"
-		Background="{Binding ColorLevel}"
+		Background="#C0000020"
 		>		
+		<Grid.RowDefinitions> 
+			<RowDefinition Height="40" />
+			<RowDefinition Height="2" />
+		</Grid.RowDefinitions>
+		<PathIcon
+			x:Name="Icon"
+			Grid.Row="0" 
+			Data="{Binding IconGeometry}"
+			Foreground="{Binding ColorLevel}"
+			Width="28" Height="28"
+			Margin="24 0 0 0"
+			HorizontalAlignment="Left" VerticalAlignment="Center"
+			/>
+		<StackPanel
+			Grid.Row="0" 
+			Orientation="Horizontal"
+			Margin="80 0 0 0"
+			HorizontalAlignment="Left" VerticalAlignment="Center"
+			>
+			<TextBlock
+				Foreground ="{Binding ColorLevel}"
+				Margin="0 0 0 0"
+				FontWeight="Bold"
+				FontSize ="18"
+				Text="{Binding Title}"
+				VerticalAlignment="Center" HorizontalAlignment="Left"
+				/>
+			<TextBlock
+				Foreground ="{Binding ColorLevel}"
+				Text="{Binding Message}"
+				FontSize ="16"
+				Margin="40 0 0 0"
+				VerticalAlignment="Center" HorizontalAlignment="Left"
+				/>
+		</StackPanel>
+		<glyphs:GlyphButton
+			x:Name="dismissButton"
+			Grid.Row="0" 
+			Style="{StaticResource ToolbarIconButton}"
+			Layout="IconOnly"
+			Behaviour="Tap"
+			HorizontalAlignment="Right" VerticalAlignment="Center"
+			Width="28" Height="28"
+			Margin="0 0 20 0"
+			GlyphSource="dismiss"
+			ButtonBackground="BorderlessRectangle"
+			GlyphStrokeThickness="0"
+			GlyphAngle="0"
+			Command="{Binding OnDismiss}"
+			/>
+		<Rectangle
+			Grid.Row="1" 
+			VerticalAlignment="Top" HorizontalAlignment="Stretch"
+			Fill="{StaticResource OrangePeel_1_100}"
+			Height="1"
+			Opacity="0.4"
+			/>
 	</Grid>
 </UserControl>
